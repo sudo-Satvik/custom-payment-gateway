@@ -2,9 +2,7 @@ import * as React from "react"
 import { cn } from "@root/lib/utils"
 import { Input } from "./input"
 
-export interface FloatingInputProps extends React.ComponentProps<typeof Input> {
-  label: string
-}
+import { FloatingInputProps } from '@root/interfaces'
 
 const FloatingInput = React.forwardRef<HTMLInputElement, FloatingInputProps>(
   ({ className, label, ...props }, ref) => {
@@ -21,7 +19,7 @@ const FloatingInput = React.forwardRef<HTMLInputElement, FloatingInputProps>(
         />
         <label
           className={cn(
-            "pointer-events-none absolute left-3 top-4 text-sm text-slate-400 transition-all duration-200 origin-[0]",
+            "pointer-events-none absolute left-3 top-4 text-sm text-slate-400 transition-all duration-200 origin-left",
             "peer-focus:top-1.5 peer-focus:scale-[0.85] peer-focus:text-slate-900 dark:peer-focus:text-white",
             "peer-[:not(:placeholder-shown)]:top-1.5 peer-[:not(:placeholder-shown)]:scale-[0.85]",
             // If there's an icon (like pl-10 or pl-16), we need to adjust the label position

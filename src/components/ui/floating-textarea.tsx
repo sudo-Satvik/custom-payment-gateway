@@ -1,9 +1,7 @@
 import * as React from "react"
 import { cn } from "@root/lib/utils"
 
-export interface FloatingTextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
-  label: string
-}
+import { FloatingTextareaProps } from '@root/interfaces'
 
 const FloatingTextarea = React.forwardRef<HTMLTextAreaElement, FloatingTextareaProps>(
   ({ className, label, ...props }, ref) => {
@@ -20,7 +18,7 @@ const FloatingTextarea = React.forwardRef<HTMLTextAreaElement, FloatingTextareaP
         />
         <label
           className={cn(
-            "pointer-events-none absolute left-3 top-5 text-sm text-slate-400 transition-all duration-200 origin-[0]",
+            "pointer-events-none absolute left-3 top-5 text-sm text-slate-400 transition-all duration-200 origin-left",
             "peer-focus:top-2 peer-focus:scale-[0.85] peer-focus:text-slate-900 dark:peer-focus:text-white",
             "peer-[:not(:placeholder-shown)]:top-2 peer-[:not(:placeholder-shown)]:scale-[0.85]",
             className?.includes("pl-10") && "left-10"

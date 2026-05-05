@@ -1,26 +1,12 @@
 import { create } from 'zustand';
-import { PaymentStatus, Transaction, PaymentFormValues, Currency } from '@root/types/payment';
+import { PaymentStatus, Currency } from '@root/types';
+import { Transaction, PaymentFormValues, PaymentStore } from '@root/interfaces';
 import { submitPayment } from '@root/utils/api';
 import { detectCardType, getCardLastFour } from '@root/utils/cardUtils';
 
 const MAX_RETRIES = 3;
 const PROCESSING_DELAY_MS = 2000;
 const STORAGE_KEY = 'payment_gateway_transactions';
-
-interface PaymentStore {
-  status: PaymentStatus;
-  currentTransactionId: string | null;
-  currentAttempt: number;
-  resultMessage: string;
-  transactions: Transaction[];
-  selectedTransaction: Transaction | null;
-
-  initializeFromStorage: () => void;
-  processPayment: (formValues: PaymentFormValues, apiSubmit?: (payload: any) => Promise<any>) => Promise<void>;
-  retryPayment: (formValues: PaymentFormValues, apiSubmit?: (payload: any) => Promise<any>) => Promise<void>;
-  resetPayment: () => void;
-  selectTransaction: (transaction: Transaction | null) => void;
-}
 
 function loadTransactions(): Transaction[] {
   if (typeof window === 'undefined') return [];

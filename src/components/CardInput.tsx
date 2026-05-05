@@ -1,6 +1,7 @@
 'use client';
 
-import { PaymentFormValues, PaymentFormErrors, TouchedFields, Currency, CardType } from '@root/types/payment';
+import { Currency, CardType } from '@root/types';
+import { PaymentFormValues, PaymentFormErrors, TouchedFields } from '@root/interfaces';
 import { detectCardType, getCvvLength, CARD_DISPLAY_NAMES, CURRENCY_SYMBOLS } from '@root/utils/cardUtils';
 import { Input } from '@root/components/ui/input';
 import { FloatingInput } from '@root/components/ui/floating-input';
@@ -18,17 +19,7 @@ import { Loader2, CheckCircle2, CreditCard } from 'lucide-react';
 import { cn } from '@root/lib/utils';
 import { useState, useEffect } from 'react';
 
-interface CardInputProps {
-  values: PaymentFormValues;
-  errors: PaymentFormErrors;
-  touched: TouchedFields;
-  isSubmitting: boolean;
-  isValid: boolean;
-  onSubmit: () => void;
-  onChange: (field: keyof PaymentFormValues, value: string) => void;
-  onBlur: (field: keyof PaymentFormErrors) => void;
-  onCurrencyChange: (currency: Currency) => void;
-}
+import { CardInputProps } from '@root/interfaces';
 
 const CardLogo = ({ type }: { type: CardType }) => {
   const [error, setError] = useState(false);

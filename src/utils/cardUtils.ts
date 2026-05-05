@@ -1,4 +1,4 @@
-import { CardType } from '@root/types/payment';
+import { CardType } from '@root/types';
 
 export function detectCardType(cardNumber: string): CardType {
   const digits = cardNumber.replace(/\s/g, '');

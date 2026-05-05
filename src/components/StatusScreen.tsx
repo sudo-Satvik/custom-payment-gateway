@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { PaymentStatus } from '@root/types/payment';
+import { PaymentStatus } from '@root/types';
 import { CURRENCY_SYMBOLS } from '@root/utils/cardUtils';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@root/components/ui/card';
 import { Button } from '@root/components/ui/button';
@@ -9,17 +9,7 @@ import { Badge } from '@root/components/ui/badge';
 import { CheckCircle2, XCircle, AlertCircle, Loader2, RefreshCcw, Plus, Timer } from 'lucide-react';
 import { cn } from '@root/lib/utils';
 
-interface StatusScreenProps {
-  status: PaymentStatus;
-  message: string;
-  currentAttempt: number;
-  amount: string;
-  currency: string;
-  transactionId: string | null;
-  onRetry: () => void;
-  onNewPayment: () => void;
-  canRetry: boolean;
-}
+import { StatusScreenProps } from '@root/interfaces';
 
 export default function StatusScreen({
   status, message, currentAttempt, amount, currency,
@@ -112,7 +102,7 @@ export default function StatusScreen({
            </div>
         )}
 
-        {currentAttempt > 1 && (
+        {currentAttempt && currentAttempt > 1 && (
           <div className="flex justify-center">
             <Badge variant="outline" className="px-3 py-1 text-sm font-semibold border-orange-500/50 text-orange-600 dark:text-orange-400">
               Attempt {currentAttempt} of 3
@@ -131,7 +121,7 @@ export default function StatusScreen({
       <CardFooter className="flex flex-col gap-3 pt-4">
         {(isFailed || isTimeout) && (
           <div className="w-full flex gap-3">
-            {currentAttempt < 3 ? (
+            {currentAttempt && currentAttempt < 3 ? (
               <>
                 <Button className="flex-1 h-12 rounded-xl font-bold" onClick={onRetry} disabled={!canRetry}>
                   <RefreshCcw className="mr-2 h-4 w-4" />

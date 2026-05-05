@@ -1,5 +1,6 @@
 import { useState, useCallback, useMemo } from 'react';
-import { PaymentFormValues, PaymentFormErrors, TouchedFields, Currency } from '@root/types/payment';
+import { Currency } from '@root/types';
+import { PaymentFormValues, PaymentFormErrors, TouchedFields } from '@root/interfaces';
 import {
   validateCardholderName,
   validateCardNumber,

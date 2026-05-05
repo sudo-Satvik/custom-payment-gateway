@@ -5,6 +5,7 @@ import CardInput from '@root/components/CardInput';
 import StatusScreen from '@root/components/StatusScreen';
 import { usePaymentForm } from '@root/hooks/usePaymentForm';
 import { usePaymentStore } from '@root/store/usePaymentStore';
+import { usePaymentTimer } from '@root/hooks/usePaymentTimer';
 import { useMutation } from '@tanstack/react-query';
 import { submitPayment } from '@root/utils/api';
 import { 
@@ -14,37 +15,18 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { cn } from '@root/lib/utils';
-import { Currency } from '@root/types/payment';
+import { Currency } from '@root/types';
 import { SIDEBAR_METHODS } from '@root/data/checkout';
 import { formatINR } from '@root/utils/stringUtils';
 
 
-interface PaymentGatewayContentProps {
-  amount: string;
-  currency: Currency;
-  onClose?: () => void;
-  isPage?: boolean;
-}
+import { PaymentGatewayContentProps } from '@root/interfaces';
 
 export function PaymentGatewayContent({ amount, currency, onClose, isPage = false }: PaymentGatewayContentProps) {
   const form = usePaymentForm();
   const [activeMethod, setActiveMethod] = useState('cards');
   const [isReady, setIsReady] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(15 * 60); // 15 minutes in seconds
-
-  useEffect(() => {
-    if (timeLeft <= 0) return;
-    const timer = setInterval(() => {
-      setTimeLeft((prev) => prev - 1);
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [timeLeft]);
-
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-  };
+  const { timeLeft, formattedTime } = usePaymentTimer(15);
 
   const {
     status, currentTransactionId, currentAttempt, resultMessage,
@@ -113,7 +95,7 @@ export function PaymentGatewayContent({ amount, currency, onClose, isPage = fals
                   "text-lg font-black tracking-tighter transition-colors",
                   timeLeft < 60 ? "text-destructive animate-pulse" : "text-slate-800 dark:text-white"
                 )}>
-                  {formatTime(timeLeft)}
+                  {formattedTime}
                 </span>
               </div>
               <div className={cn(

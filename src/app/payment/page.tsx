@@ -4,7 +4,7 @@ import { Suspense, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { PaymentGatewayContent } from '@root/components/PaymentGatewayContent';
 import { useMediaQuery } from '@root/hooks/useMediaQuery';
-import { Currency } from '@root/types/payment';
+import { Currency } from '@root/types';
 
 function PaymentPageContent() {
   const router = useRouter();

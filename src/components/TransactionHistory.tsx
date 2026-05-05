@@ -1,7 +1,8 @@
 'use client';
 
-import { Transaction } from '@root/types/payment';
+import { Transaction } from '@root/interfaces';
 import { CURRENCY_SYMBOLS, CARD_DISPLAY_NAMES } from '@root/utils/cardUtils';
+import { formatDate } from '@root/utils/stringUtils';
 import { Badge } from '@root/components/ui/badge';
 import { 
   CreditCard, 
@@ -17,15 +18,7 @@ import {
 import { cn } from '@root/lib/utils';
 import { Button } from '@root/components/ui/button';
 
-interface TransactionHistoryProps {
-  transactions: Transaction[];
-  onSelectTransaction: (transaction: Transaction) => void;
-}
-
-interface TransactionDetailProps {
-  transaction: Transaction;
-  onClose: () => void;
-}
+import { TransactionHistoryProps, TransactionDetailProps } from '@root/interfaces';
 
 function StatusBadge({ status }: { status: string }) {
   const variants: Record<string, "default" | "secondary" | "outline" | "destructive"> = {
@@ -50,13 +43,6 @@ function StatusBadge({ status }: { status: string }) {
   );
 }
 
-function formatDate(isoString: string): string {
-  const date = new Date(isoString);
-  return date.toLocaleDateString('en-US', {
-    month: 'short', day: 'numeric', year: 'numeric',
-    hour: '2-digit', minute: '2-digit',
-  });
-}
 
 export function TransactionDetail({ transaction, onClose }: TransactionDetailProps) {
   return (

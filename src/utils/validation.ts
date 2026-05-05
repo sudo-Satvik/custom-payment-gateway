@@ -1,4 +1,4 @@
-import { CardType } from '@root/types/payment';
+import { CardType } from '@root/types';
 import { detectCardType, getCvvLength } from './cardUtils';
 
 export function validateCardholderName(name: string): string {

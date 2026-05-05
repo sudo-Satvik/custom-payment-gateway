@@ -1,4 +1,4 @@
-import { PaymentPayload, PaymentResponse } from '@root/types/payment';
+import { PaymentPayload, PaymentResponse } from '@root/interfaces';
 import { apiClient } from '@root/lib/apiClient';
 
 export async function submitPayment(payload: PaymentPayload): Promise<PaymentResponse> {
