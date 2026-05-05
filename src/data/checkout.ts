@@ -1,9 +1,3 @@
-import {
-  Banknote,
-  CreditCard,
-  Smartphone
-} from 'lucide-react';
-
 export const NAVBAR_LINKS = [
   { label: 'Shop All', href: '#', active: false },
   { label: 'Shop by Benefits', href: '#', active: false },

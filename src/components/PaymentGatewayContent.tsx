@@ -15,7 +15,6 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { cn } from '@root/lib/utils';
-import { Currency } from '@root/types';
 import { SIDEBAR_METHODS } from '@root/data/checkout';
 import { formatINR } from '@root/utils/stringUtils';
 
@@ -55,12 +54,14 @@ export function PaymentGatewayContent({ amount, currency, onClose, isPage = fals
     }
   }, [isReady, amount, currency]);
 
+  const isSubmitting = isLocalSubmitting || status === 'processing';
+
   const paymentMutation = useMutation({
     mutationFn: submitPayment,
   });
 
   const handleSubmit = async () => {
-    if (isLocalSubmitting || status === 'processing') return;
+    if (isSubmitting) return;
     setIsLocalSubmitting(true);
     try {
       await processPayment(form.values, paymentMutation.mutateAsync);
@@ -184,7 +185,7 @@ export function PaymentGatewayContent({ amount, currency, onClose, isPage = fals
                 values={form.values}
                 errors={form.errors}
                 touched={form.touched}
-                isSubmitting={isLocalSubmitting || status === 'processing'}
+                isSubmitting={isSubmitting}
                 isValid={form.isValid}
                 onSubmit={handleSubmit}
                 onChange={form.handleChange}

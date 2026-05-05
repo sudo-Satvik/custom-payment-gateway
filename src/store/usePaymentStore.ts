@@ -1,6 +1,6 @@
 import { create } from 'zustand';
-import { PaymentStatus, Currency } from '@root/types';
-import { Transaction, PaymentFormValues, PaymentStore } from '@root/interfaces';
+import { PaymentStatus } from '@root/types';
+import { Transaction, PaymentFormValues, PaymentStore, ApiSubmitFn } from '@root/interfaces';
 import { submitPayment } from '@root/utils/api';
 import { detectCardType, getCardLastFour } from '@root/utils/cardUtils';
 
@@ -38,13 +38,14 @@ export const usePaymentStore = create<PaymentStore>((set, get) => ({
   resultMessage: '',
   transactions: [],
   selectedTransaction: null,
+  isHistoryOpen: false,
 
   initializeFromStorage: () => {
     const transactions = loadTransactions();
     set({ transactions });
   },
 
-  processPayment: async (formValues: PaymentFormValues, apiSubmit = submitPayment) => {
+  processPayment: async (formValues: PaymentFormValues, apiSubmit: ApiSubmitFn = submitPayment) => {
     const transactionId = crypto.randomUUID();
     const attempt = 1;
 
@@ -120,7 +121,7 @@ export const usePaymentStore = create<PaymentStore>((set, get) => ({
     }
   },
 
-  retryPayment: async (formValues: PaymentFormValues, apiSubmit = submitPayment) => {
+  retryPayment: async (formValues: PaymentFormValues, apiSubmit: ApiSubmitFn = submitPayment) => {
     const { currentTransactionId, currentAttempt, transactions } = get();
 
     if (!currentTransactionId || currentAttempt >= MAX_RETRIES) return;
@@ -202,5 +203,13 @@ export const usePaymentStore = create<PaymentStore>((set, get) => ({
 
   selectTransaction: (transaction) => {
     set({ selectedTransaction: transaction });
+  },
+
+  openHistory: () => {
+    set({ isHistoryOpen: true, selectedTransaction: null });
+  },
+
+  closeHistory: () => {
+    set({ isHistoryOpen: false, selectedTransaction: null });
   },
 }));

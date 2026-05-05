@@ -55,6 +55,7 @@ export function CheckoutPage() {
   const {
     transactions, selectedTransaction,
     initializeFromStorage, selectTransaction,
+    isHistoryOpen, openHistory, closeHistory,
   } = usePaymentStore();
 
   useEffect(() => {
@@ -70,16 +71,26 @@ export function CheckoutPage() {
     }
   }, [searchParams, router]);
 
+  // Vice-versa of payment/page.tsx: if the modal is open and the viewport
+  // shrinks to mobile, hand the user off to the full-page /payment route.
+  useEffect(() => {
+    if (isPaymentOpen && isMobile) {
+      setIsPaymentOpen(false);
+      router.push('/payment');
+    }
+  }, [isMobile, isPaymentOpen, router]);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (selectedTransaction) selectTransaction(null);
+        else if (isHistoryOpen) closeHistory();
         // PaymentGatewayModal handles its own Escape key
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedTransaction, selectTransaction]);
+  }, [selectedTransaction, selectTransaction, isHistoryOpen, closeHistory]);
 
   const handlePay = () => {
     if (paymentMethod === 'online') {
@@ -123,7 +134,7 @@ export function CheckoutPage() {
           </button>
 
           <button
-            onClick={() => selectTransaction({} as any)}
+            onClick={() => openHistory()}
             className="flex items-center gap-2 text-slate-600 hover:text-black dark:text-slate-400 dark:hover:text-white transition-colors relative group"
             title="Recent History"
           >
@@ -334,17 +345,16 @@ export function CheckoutPage() {
         </div>
       </footer>
 
-      {/* Shared History Modal Overlay */}
-      {selectedTransaction && (
+      {isHistoryOpen && (
         <div
           className="fixed inset-0 z-150 flex items-end md:items-center justify-center p-0 md:p-4 bg-black/60 backdrop-blur-md animate-in fade-in"
           onClick={(e) => {
-            if (e.target === e.currentTarget) selectTransaction(null);
+            if (e.target === e.currentTarget) closeHistory();
           }}
         >
           <div className="relative w-full max-w-[500px] flex flex-col items-center">
             <div className="w-full flex justify-end mb-4 px-6 md:px-0">
-              <button onClick={() => selectTransaction(null)} className="w-10 h-10 bg-white dark:bg-slate-800 rounded-full flex items-center justify-center shadow-xl">
+              <button onClick={() => closeHistory()} className="w-10 h-10 bg-white dark:bg-slate-800 rounded-full flex items-center justify-center shadow-xl">
                 <X className="w-6 h-6 text-slate-400" />
               </button>
             </div>
@@ -358,13 +368,13 @@ export function CheckoutPage() {
                   onSelectTransaction={(tx) => selectTransaction(tx)}
                 />
               </div>
-              {selectedTransaction.id && (
+              {selectedTransaction?.id && (
                 <TransactionDetail
                   transaction={selectedTransaction}
-                  onClose={() => selectTransaction({} as any)}
+                  onClose={() => selectTransaction(null)}
                 />
               )}
-              <Button variant="outline" className="w-full h-12 rounded-xl font-bold" onClick={() => selectTransaction(null)}>Close</Button>
+              <Button variant="outline" className="w-full h-12 rounded-xl font-bold" onClick={() => closeHistory()}>Close</Button>
             </div>
           </div>
         </div>

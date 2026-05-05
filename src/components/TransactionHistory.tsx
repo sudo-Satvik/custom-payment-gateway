@@ -1,6 +1,5 @@
 'use client';
 
-import { Transaction } from '@root/interfaces';
 import { CURRENCY_SYMBOLS, CARD_DISPLAY_NAMES } from '@root/utils/cardUtils';
 import { formatDate } from '@root/utils/stringUtils';
 import { Badge } from '@root/components/ui/badge';
@@ -147,35 +146,33 @@ export default function TransactionHistory({ transactions, onSelectTransaction }
       {transactions.map((tx) => (
         <button
           key={`${tx.id}-${tx.timestamp}`}
-          className="w-full group flex items-center justify-between p-4 rounded-lg border bg-card hover:bg-accent transition-all text-left"
+          className="w-full group flex items-center justify-between p-4 rounded-lg border bg-card hover:bg-accent transition-all text-left gap-3"
           onClick={() => onSelectTransaction(tx)}
         >
-          <div className="flex gap-4 items-center min-w-0">
+          {/* Left: indicator bar + ID + date */}
+          <div className="flex gap-3 items-center min-w-0">
             <div className={cn(
               "w-2 h-10 rounded-full shrink-0",
-              tx.status === 'success' ? "bg-green-500" : 
-              tx.status === 'failed' ? "bg-destructive" : 
+              tx.status === 'success' ? "bg-green-500" :
+              tx.status === 'failed' ? "bg-destructive" :
               tx.status === 'timeout' ? "bg-orange-500" : "bg-muted"
             )} />
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  ID: {tx.id.slice(0, 8)}...{tx.id.slice(-4)}
-                </span>
-                <StatusBadge status={tx.status} />
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">
+              <span className="block font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground truncate">
+                ID: {tx.id.slice(0, 8)}...{tx.id.slice(-4)}
+              </span>
+              <p className="text-xs text-muted-foreground mt-0.5">
                 {formatDate(tx.timestamp)}
               </p>
             </div>
           </div>
-          <div className="text-right shrink-0">
-            <p className="font-bold text-base">
+
+          {/* Right: amount + badge stacked */}
+          <div className="text-right shrink-0 flex flex-col items-end gap-1">
+            <p className="font-bold text-base leading-none">
               {CURRENCY_SYMBOLS[tx.currency]}{tx.amount.toFixed(2)}
             </p>
-            <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-semibold">
-              {tx.currency}
-            </p>
+            <StatusBadge status={tx.status} />
           </div>
         </button>
       ))}

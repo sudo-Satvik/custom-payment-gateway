@@ -1,4 +1,3 @@
-import { Input } from '@root/components/ui/input';
 import { CardType, Currency, PaymentStatus } from '@root/types';
 
 export interface PaymentFormValues {
@@ -60,9 +59,11 @@ export interface FloatingTextareaProps extends React.TextareaHTMLAttributes<HTML
   label: string;
 }
 
-export interface FloatingInputProps extends React.ComponentProps<typeof Input> {
+export interface FloatingInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label: string;
 }
+
+export type ApiSubmitFn = (payload: PaymentPayload) => Promise<PaymentResponse>;
 
 export interface PaymentStore {
   status: PaymentStatus;
@@ -72,11 +73,15 @@ export interface PaymentStore {
   transactions: Transaction[];
   selectedTransaction: Transaction | null;
 
+  isHistoryOpen: boolean;
+
   initializeFromStorage: () => void;
-  processPayment: (formValues: PaymentFormValues, apiSubmit?: (payload: any) => Promise<any>) => Promise<void>;
-  retryPayment: (formValues: PaymentFormValues, apiSubmit?: (payload: any) => Promise<any>) => Promise<void>;
+  processPayment: (formValues: PaymentFormValues, apiSubmit?: ApiSubmitFn) => Promise<void>;
+  retryPayment: (formValues: PaymentFormValues, apiSubmit?: ApiSubmitFn) => Promise<void>;
   resetPayment: () => void;
   selectTransaction: (transaction: Transaction | null) => void;
+  openHistory: () => void;
+  closeHistory: () => void;
 }
 
 export interface TransactionHistoryProps {
