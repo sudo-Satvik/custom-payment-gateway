@@ -123,5 +123,4 @@ export interface CardInputProps {
   onSubmit: () => void;
   onChange: (field: keyof PaymentFormValues, value: string) => void;
   onBlur: (field: keyof PaymentFormErrors) => void;
-  onCurrencyChange: (currency: Currency) => void;
 }

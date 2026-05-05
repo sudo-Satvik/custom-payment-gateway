@@ -4,11 +4,9 @@ import { Suspense, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { PaymentGatewayContent } from '@root/components/PaymentGatewayContent';
 import { useMediaQuery } from '@root/hooks/useMediaQuery';
-import { Currency } from '@root/types';
 
 function PaymentPageContent() {
   const router = useRouter();
-  const isMobile = useMediaQuery("(max-width: 768px)");
   const isDesktop = useMediaQuery("(min-width: 769px)");
 
   useEffect(() => {

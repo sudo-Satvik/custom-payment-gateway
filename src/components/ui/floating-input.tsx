@@ -5,11 +5,15 @@ import { Input } from "./input"
 import { FloatingInputProps } from '@root/interfaces'
 
 const FloatingInput = React.forwardRef<HTMLInputElement, FloatingInputProps>(
-  ({ className, label, ...props }, ref) => {
+  ({ className, label, id, ...props }, ref) => {
+    const defaultId = React.useId()
+    const inputId = id ?? defaultId
+
     return (
       <div className="group relative">
         <Input
           ref={ref}
+          id={inputId}
           className={cn(
             "peer h-14 pt-4 placeholder:text-transparent focus:placeholder:text-transparent",
             className
@@ -18,6 +22,7 @@ const FloatingInput = React.forwardRef<HTMLInputElement, FloatingInputProps>(
           {...props}
         />
         <label
+          htmlFor={inputId}
           className={cn(
             "pointer-events-none absolute left-3 top-4 text-sm text-slate-400 transition-all duration-200 origin-left",
             "peer-focus:top-1.5 peer-focus:scale-[0.85] peer-focus:text-slate-900 dark:peer-focus:text-white",

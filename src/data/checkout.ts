@@ -23,7 +23,7 @@ export const ORDER_ITEMS = [
   {
     id: 'item-2',
     name: 'Elgato Wave Shock Mount',
-    price: 230.00,
+    price: 699.00,
     quantity: 1,
     type: 'silver',
     image: 'https://m.media-amazon.com/images/I/51qfVBdYUoL._SX160_QL100_AC_SCLZZZZZZZ_.jpg',
@@ -44,9 +44,8 @@ export const PAYMENT_METHODS = [
 ];
 
 export const ORDER_SUMMARY = [
-  { label: 'Code Promo', value: '- ₹ 15.00' },
-  { label: 'Delivery Service', value: '₹ 15.00' },
-  { label: 'Vat (0%)', value: '₹ 0.00' },
+  { label: 'Delivery Charges', value: '₹ 300.00' },
+  { label: 'Promo Code', value: '- ₹ 300.00' },
 ];
 
 export const SIDEBAR_METHODS = [

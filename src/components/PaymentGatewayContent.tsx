@@ -21,11 +21,11 @@ import { formatINR } from '@root/utils/stringUtils';
 
 
 import { PaymentGatewayContentProps } from '@root/interfaces';
-
 export function PaymentGatewayContent({ amount, currency, onClose, isPage = false }: PaymentGatewayContentProps) {
   const form = usePaymentForm();
   const [activeMethod, setActiveMethod] = useState('cards');
   const [isReady, setIsReady] = useState(false);
+  const [isLocalSubmitting, setIsLocalSubmitting] = useState(false);
   const { timeLeft, formattedTime } = usePaymentTimer(15);
 
   const {
@@ -59,8 +59,26 @@ export function PaymentGatewayContent({ amount, currency, onClose, isPage = fals
     mutationFn: submitPayment,
   });
 
-  const handleSubmit = () => processPayment(form.values, paymentMutation.mutateAsync);
-  const handleRetry = () => retryPayment(form.values, paymentMutation.mutateAsync);
+  const handleSubmit = async () => {
+    if (isLocalSubmitting || status === 'processing') return;
+    setIsLocalSubmitting(true);
+    try {
+      await processPayment(form.values, paymentMutation.mutateAsync);
+    } finally {
+      setIsLocalSubmitting(false);
+    }
+  };
+  
+  const handleRetry = async () => {
+    if (isLocalSubmitting) return;
+    setIsLocalSubmitting(true);
+    try {
+      await retryPayment(form.values, paymentMutation.mutateAsync);
+    } finally {
+      setIsLocalSubmitting(false);
+    }
+  };
+  
   const handleNewPayment = () => {
     resetPayment();
     form.resetForm();
@@ -166,12 +184,11 @@ export function PaymentGatewayContent({ amount, currency, onClose, isPage = fals
                 values={form.values}
                 errors={form.errors}
                 touched={form.touched}
-                isSubmitting={false}
+                isSubmitting={isLocalSubmitting || status === 'processing'}
                 isValid={form.isValid}
                 onSubmit={handleSubmit}
                 onChange={form.handleChange}
                 onBlur={form.handleBlur}
-                onCurrencyChange={form.handleCurrencyChange}
               />
             )}
 

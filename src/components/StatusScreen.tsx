@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { PaymentStatus } from '@root/types';
 import { CURRENCY_SYMBOLS } from '@root/utils/cardUtils';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@root/components/ui/card';
 import { Button } from '@root/components/ui/button';
@@ -17,6 +16,18 @@ export default function StatusScreen({
 }: StatusScreenProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [autoCloseTimer, setAutoCloseTimer] = useState(15);
+  const [isSlowNetwork, setIsSlowNetwork] = useState(false);
+
+  useEffect(() => {
+    let slowTimer: NodeJS.Timeout;
+    if (status === 'processing') {
+      setIsSlowNetwork(false);
+      slowTimer = setTimeout(() => {
+        setIsSlowNetwork(true);
+      }, 3500); // Trigger slow network warning after 3.5 seconds
+    }
+    return () => clearTimeout(slowTimer);
+  }, [status]);
 
   useEffect(() => {
     if (containerRef.current) containerRef.current.focus();
@@ -26,18 +37,17 @@ export default function StatusScreen({
     if (status !== 'success') return;
 
     const interval = setInterval(() => {
-      setAutoCloseTimer((prev) => {
-        if (prev <= 1) {
-          clearInterval(interval);
-          onNewPayment();
-          return 0;
-        }
-        return prev - 1;
-      });
+      setAutoCloseTimer((prev) => Math.max(0, prev - 1));
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [status, onNewPayment]);
+  }, [status]);
+
+  useEffect(() => {
+    if (status === 'success' && autoCloseTimer === 0) {
+      onNewPayment();
+    }
+  }, [status, autoCloseTimer, onNewPayment]);
 
   const isSuccess = status === 'success';
   const isFailed = status === 'failed';
@@ -153,7 +163,7 @@ export default function StatusScreen({
         {isProcessing && (
           <div className="flex flex-col items-center gap-2 w-full">
             <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest animate-pulse">
-              Verifying transaction...
+              {isSlowNetwork ? "Network is slow, still processing..." : "Verifying transaction..."}
             </p>
             <div className="w-32 h-1 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                <div className="h-full bg-primary animate-progress-indeterminate" />

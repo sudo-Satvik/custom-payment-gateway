@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { PaymentGatewayModal } from '@root/components/PaymentGatewayModal';
 import TransactionHistory, { TransactionDetail } from '@root/components/TransactionHistory';
@@ -39,6 +39,15 @@ export function CheckoutPage() {
   const [isPaymentOpen, setIsPaymentOpen] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState('online');
   const isMobile = useMediaQuery("(max-width: 768px)");
+  const payButtonRef = useRef<HTMLButtonElement>(null);
+  const wasPaymentOpen = useRef(false);
+
+  useEffect(() => {
+    if (!isPaymentOpen && wasPaymentOpen.current) {
+      payButtonRef.current?.focus();
+    }
+    wasPaymentOpen.current = isPaymentOpen;
+  }, [isPaymentOpen]);
 
   const { checkoutAmount, items: orderItems, updateQuantity } = useCart();
   const currency: Currency = 'INR';
@@ -88,7 +97,7 @@ export function CheckoutPage() {
     <div className="min-h-screen bg-white dark:bg-slate-950 font-sans text-slate-900 dark:text-slate-100 flex flex-col">
       <header className="h-20 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between px-8 bg-white dark:bg-slate-900 sticky top-0 z-40">
         <div className="flex items-center gap-2">
-          <div className="flex items-center justify-center text-2xl font-black tracking-tighter">
+          <div className="flex items-center justify-center md:text-2xl text-lg font-black tracking-tighter">
             <div className="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center mr-2">
               <div className="w-3 h-3 bg-white rounded-full"></div>
             </div>
@@ -137,7 +146,7 @@ export function CheckoutPage() {
           <div className="w-10 h-10 rounded-full border-2 border-slate-100 dark:border-slate-800 p-0.5 cursor-pointer hover:border-black dark:hover:border-white transition-all group">
             <div className="w-full h-full rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center overflow-hidden">
               <img
-                src="https://api.dicebear.com/7.x/avataaars/svg?seed=John"
+                src="https://api.dicebear.com/9.x/adventurer-neutral/svg?seed=Brian"
                 alt="User"
                 className="w-full h-full object-cover transition-all"
               />
@@ -295,6 +304,7 @@ export function CheckoutPage() {
             </div>
 
             <Button
+              ref={payButtonRef}
               onClick={handlePay}
               className="w-full h-14 bg-slate-900 hover:bg-black text-white rounded-xl text-lg font-bold shadow-lg dark:bg-white dark:text-black dark:hover:bg-slate-200 transition-all"
             >

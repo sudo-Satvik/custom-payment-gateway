@@ -1,23 +1,12 @@
 'use client';
 
-import { Currency, CardType } from '@root/types';
-import { PaymentFormValues, PaymentFormErrors, TouchedFields } from '@root/interfaces';
-import { detectCardType, getCvvLength, CARD_DISPLAY_NAMES, CURRENCY_SYMBOLS } from '@root/utils/cardUtils';
-import { Input } from '@root/components/ui/input';
+import { CardType } from '@root/types';
+import { detectCardType, getCvvLength, CURRENCY_SYMBOLS } from '@root/utils/cardUtils';
 import { FloatingInput } from '@root/components/ui/floating-input';
-import { Label } from '@root/components/ui/label';
 import { Button } from '@root/components/ui/button';
-import { Badge } from '@root/components/ui/badge';
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from '@root/components/ui/select';
 import { Loader2, CheckCircle2, CreditCard } from 'lucide-react';
 import { cn } from '@root/lib/utils';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 import { CardInputProps } from '@root/interfaces';
 
@@ -41,11 +30,11 @@ const CardLogo = ({ type }: { type: CardType }) => {
 
   return (
     <div className="w-10 h-6 flex items-center justify-center">
-      <img 
-        src={logos[type]} 
-        alt={type} 
+      <img
+        src={logos[type]}
+        alt={type}
         onError={() => setError(true)}
-        className="w-full h-full object-contain transition-all duration-300" 
+        className="w-full h-full object-contain transition-all duration-300"
       />
     </div>
   );
@@ -60,13 +49,19 @@ export default function CardInput({
   onSubmit,
   onChange,
   onBlur,
-  onCurrencyChange,
 }: CardInputProps) {
   const cardType = detectCardType(values.cardNumber.replace(/\s/g, ''));
   const cvvLength = getCvvLength(cardType);
 
   const [expiryMM, setExpiryMM] = useState('');
   const [expiryYY, setExpiryYY] = useState('');
+  const firstInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    // Focus the first input field when the component mounts
+    // This ensures focus is managed correctly after returning from the StatusScreen
+    firstInputRef.current?.focus();
+  }, []);
 
   useEffect(() => {
     if (values.expiryDate.includes('/')) {
@@ -103,6 +98,7 @@ export default function CardInput({
             <CardLogo type={cardType} />
           </div>
           <FloatingInput
+            ref={firstInputRef}
             id="cardNumber"
             type="text"
             label="Card Number"
@@ -113,6 +109,8 @@ export default function CardInput({
             autoComplete="cc-number"
             inputMode="numeric"
             maxLength={cardType === 'amex' ? 17 : 19}
+            aria-invalid={touched.cardNumber && !!errors.cardNumber}
+            aria-describedby={touched.cardNumber && errors.cardNumber ? "cardNumber-error" : undefined}
             className={cn(
               "h-14 text-lg pl-16 pr-12 rounded-2xl border-slate-200 focus-visible:ring-slate-900 dark:focus-visible:ring-white transition-all bg-white dark:bg-slate-900",
               touched.cardNumber && errors.cardNumber && "border-destructive focus-visible:ring-destructive"
@@ -123,7 +121,7 @@ export default function CardInput({
           )}
         </div>
         {touched.cardNumber && errors.cardNumber && (
-          <p className="text-xs font-medium text-destructive dark:text-red-500">{errors.cardNumber}</p>
+          <p id="cardNumber-error" className="text-xs font-medium text-destructive dark:text-red-500">{errors.cardNumber}</p>
         )}
       </div>
 
@@ -137,13 +135,15 @@ export default function CardInput({
           onBlur={() => onBlur('cardholderName')}
           disabled={isSubmitting}
           autoComplete="cc-name"
+          aria-invalid={touched.cardholderName && !!errors.cardholderName}
+          aria-describedby={touched.cardholderName && errors.cardholderName ? "cardholderName-error" : undefined}
           className={cn(
             "h-14 rounded-2xl border-slate-200 focus-visible:ring-slate-900 dark:focus-visible:ring-white bg-white dark:bg-slate-900",
             touched.cardholderName && errors.cardholderName && "border-destructive focus-visible:ring-destructive"
           )}
         />
         {touched.cardholderName && errors.cardholderName && (
-          <p className="text-xs font-medium text-destructive dark:text-red-500">{errors.cardholderName}</p>
+          <p id="cardholderName-error" className="text-xs font-medium text-destructive dark:text-red-500">{errors.cardholderName}</p>
         )}
       </div>
 
@@ -151,27 +151,33 @@ export default function CardInput({
         <div className="grid gap-2">
           <div className="flex items-center gap-3">
             <FloatingInput
+              id="expiryMM"
               label="MM"
               value={expiryMM}
               onChange={(e) => handleExpiryChange('mm', e.target.value)}
               onBlur={() => onBlur('expiryDate')}
               disabled={isSubmitting}
+              aria-invalid={touched.expiryDate && !!errors.expiryDate}
+              aria-describedby={touched.expiryDate && errors.expiryDate ? "expiryDate-error" : undefined}
               className="h-14 text-center rounded-2xl border-slate-200 focus-visible:ring-slate-900 dark:focus-visible:ring-white bg-white dark:bg-slate-900"
               maxLength={2}
             />
             <span className="text-xl text-slate-300">/</span>
             <FloatingInput
+              id="expiryYY"
               label="YY"
               value={expiryYY}
               onChange={(e) => handleExpiryChange('yy', e.target.value)}
               onBlur={() => onBlur('expiryDate')}
               disabled={isSubmitting}
+              aria-invalid={touched.expiryDate && !!errors.expiryDate}
+              aria-describedby={touched.expiryDate && errors.expiryDate ? "expiryDate-error" : undefined}
               className="h-14 text-center rounded-2xl border-slate-200 focus-visible:ring-slate-900 dark:focus-visible:ring-white bg-white dark:bg-slate-900"
               maxLength={2}
             />
           </div>
           {touched.expiryDate && errors.expiryDate && (
-            <p className="text-xs font-medium text-destructive dark:text-red-500">{errors.expiryDate}</p>
+            <p id="expiryDate-error" className="text-xs font-medium text-destructive dark:text-red-500">{errors.expiryDate}</p>
           )}
         </div>
 
@@ -187,13 +193,15 @@ export default function CardInput({
             autoComplete="cc-csc"
             inputMode="numeric"
             maxLength={cvvLength}
+            aria-invalid={touched.cvv && !!errors.cvv}
+            aria-describedby={touched.cvv && errors.cvv ? "cvv-error" : undefined}
             className={cn(
               "h-14 rounded-2xl border-slate-200 focus-visible:ring-slate-900 dark:focus-visible:ring-white bg-white dark:bg-slate-900",
               touched.cvv && errors.cvv && "border-destructive focus-visible:ring-destructive"
             )}
           />
           {touched.cvv && errors.cvv && (
-            <p className="text-xs font-medium text-destructive dark:text-red-500">{errors.cvv}</p>
+            <p id="cvv-error" className="text-xs font-medium text-destructive dark:text-red-500">{errors.cvv}</p>
           )}
         </div>
       </div>
