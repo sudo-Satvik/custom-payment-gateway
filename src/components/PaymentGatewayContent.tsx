@@ -5,16 +5,16 @@ import CardInput from '@root/components/CardInput';
 import StatusScreen from '@root/components/StatusScreen';
 import { usePaymentForm } from '@root/hooks/usePaymentForm';
 import { usePaymentStore } from '@root/store/usePaymentStore';
+import { useMutation } from '@tanstack/react-query';
+import { submitPayment } from '@root/utils/api';
 import { 
   CreditCard, 
-  Smartphone, 
   ReceiptText, 
   ArrowLeftRight,
   ShieldCheck,
 } from 'lucide-react';
 import { cn } from '@root/lib/utils';
 import { Currency } from '@root/types/payment';
-import { CURRENCY_SYMBOLS } from '@root/utils/cardUtils';
 import { SIDEBAR_METHODS } from '@root/data/checkout';
 import { formatINR } from '@root/utils/stringUtils';
 
@@ -73,8 +73,12 @@ export function PaymentGatewayContent({ amount, currency, onClose, isPage = fals
     }
   }, [isReady, amount, currency]);
 
-  const handleSubmit = () => processPayment(form.values);
-  const handleRetry = () => retryPayment(form.values);
+  const paymentMutation = useMutation({
+    mutationFn: submitPayment,
+  });
+
+  const handleSubmit = () => processPayment(form.values, paymentMutation.mutateAsync);
+  const handleRetry = () => retryPayment(form.values, paymentMutation.mutateAsync);
   const handleNewPayment = () => {
     resetPayment();
     form.resetForm();
@@ -138,7 +142,6 @@ export function PaymentGatewayContent({ amount, currency, onClose, isPage = fals
                   )}
                 >
                   {method.icon === 'CreditCard' && <CreditCard className="w-5 h-5" />}
-                  {method.icon === 'Smartphone' && <Smartphone className="w-5 h-5" />}
                   {method.icon === 'Google' && (
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M22.5 12c0-.8-.1-1.5-.2-2.2H12v4.3h5.9c-.3 1.4-1 2.5-2.2 3.3v2.7h3.5c2.1-1.9 3.3-4.7 3.3-8.1z" fill="#4285F4"/><path d="M12 22.5c2.8 0 5.2-.9 7-2.5l-3.5-2.7c-1 .6-2.2 1-3.5 1-2.7 0-5-1.8-5.8-4.3H2.7v2.8c1.7 3.4 5.2 5.7 9.3 5.7z" fill="#34A853"/><path d="M6.2 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.2H2.7C2.1 8.6 1.8 10.3 1.8 12s.3 3.4.9 4.8L6.2 14z" fill="#FBBC05"/><path d="M12 5.8c1.5 0 2.9.5 4 1.5l3-3c-1.9-1.8-4.4-2.8-7-2.8-4.1 0-7.6 2.3-9.3 5.7l3.5 2.8c.8-2.5 3.1-4.2 5.8-4.2z" fill="#EA4335"/></svg>
                   )}

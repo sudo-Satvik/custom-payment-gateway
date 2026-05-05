@@ -16,8 +16,8 @@ interface PaymentStore {
   selectedTransaction: Transaction | null;
 
   initializeFromStorage: () => void;
-  processPayment: (formValues: PaymentFormValues) => Promise<void>;
-  retryPayment: (formValues: PaymentFormValues) => Promise<void>;
+  processPayment: (formValues: PaymentFormValues, apiSubmit?: (payload: any) => Promise<any>) => Promise<void>;
+  retryPayment: (formValues: PaymentFormValues, apiSubmit?: (payload: any) => Promise<any>) => Promise<void>;
   resetPayment: () => void;
   selectTransaction: (transaction: Transaction | null) => void;
 }
@@ -58,7 +58,7 @@ export const usePaymentStore = create<PaymentStore>((set, get) => ({
     set({ transactions });
   },
 
-  processPayment: async (formValues: PaymentFormValues) => {
+  processPayment: async (formValues: PaymentFormValues, apiSubmit = submitPayment) => {
     const transactionId = crypto.randomUUID();
     const attempt = 1;
 
@@ -72,7 +72,7 @@ export const usePaymentStore = create<PaymentStore>((set, get) => ({
     await delay(PROCESSING_DELAY_MS);
 
     try {
-      const response = await submitPayment({
+      const response = await apiSubmit({
         transactionId,
         cardholderName: formValues.cardholderName,
         cardNumber: formValues.cardNumber.replace(/\s/g, ''),
@@ -134,7 +134,7 @@ export const usePaymentStore = create<PaymentStore>((set, get) => ({
     }
   },
 
-  retryPayment: async (formValues: PaymentFormValues) => {
+  retryPayment: async (formValues: PaymentFormValues, apiSubmit = submitPayment) => {
     const { currentTransactionId, currentAttempt, transactions } = get();
 
     if (!currentTransactionId || currentAttempt >= MAX_RETRIES) return;
@@ -150,7 +150,7 @@ export const usePaymentStore = create<PaymentStore>((set, get) => ({
     await delay(PROCESSING_DELAY_MS);
 
     try {
-      const response = await submitPayment({
+      const response = await apiSubmit({
         transactionId: currentTransactionId,
         cardholderName: formValues.cardholderName,
         cardNumber: formValues.cardNumber.replace(/\s/g, ''),

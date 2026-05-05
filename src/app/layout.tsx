@@ -11,6 +11,7 @@ const inter = Inter({
 });
 
 import { ThemeProvider } from "@root/components/theme-provider";
+import { QueryProvider } from "@root/components/QueryProvider";
 
 export const metadata: Metadata = {
   title: "PayWave – Secure Payment Gateway",
@@ -31,7 +32,9 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          {children}
+          <QueryProvider>
+            {children}
+          </QueryProvider>
         </ThemeProvider>
       </body>
     </html>
